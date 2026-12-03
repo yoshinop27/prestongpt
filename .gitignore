@@ -1,0 +1,33 @@
+# Secrets
+.env
+
+# Personal message data / exports (never belongs in version control)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.jsonl
+imessage_export/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Local training artifacts
+sft_checkpoints/
+sft_adapter/
+
+# PrestonGPT data and run outputs
+/data/
+training/outputs/
+eval/reports/
+*.pdf
+*.docx
+*.tar.gz
