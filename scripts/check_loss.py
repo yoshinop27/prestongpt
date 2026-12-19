@@ -20,3 +20,14 @@ ds = SFTDataset(DATA_PATH, tok, max_len=3072)
 # put the dataset into a loader so we can load in batches
 loader = DataLoader(ds, batch_size=2, shuffle=False, collate_fn=partial(collate,pad_id=tok.eos_token_id)) # use partial to call collate with eos token 
 batch = next(iter(loader))
+# load model
+model = load_model(MODEL_NAME, DEVICE, DTYPE)
+batch = {k: v.to(DEVICE) for k, v in batch.items()}
+# forward pass through model on batch
+with torch.no_grad():
+    out = model(**batch)
+print(out.logits.shape)
+print(out.loss.item())
+mine = lm_loss(out.logits, batch['labels'])
+print(out.loss.item(), mine.item())
+print(abs(out.loss.item()-mine.item()))

@@ -14,6 +14,34 @@ my writing ──► SFT (LoRA) ──► preference pairs ──► reward mode
 4. **RLHF.** I optimized the SFT model against the reward model with PPO (TRL), using a KL penalty to keep it from drifting into reward hacking.
 5. **Serving.** A FastAPI endpoint loads the merged model and returns completions.
 
+## How LoRA works
+
+### Why not full fine-tuning?
+
+<!-- What does it cost to update all 7.25B weights? (weights + gradients + optimizer state, ~16 bytes/param → ~116 GB). Why doesn't that fit? -->
+
+### The idea: learn a low-rank correction
+
+<!-- A linear layer computes y = Wx. LoRA freezes W and learns ΔW = BA instead.
+     Shapes: W is d_out × d_in, A is r × d_in, B is d_out × r.
+     Write out: y = Wx + (BA)x · (alpha / r) -->
+
+### Why low rank is enough
+
+<!-- Your intuition for why the change fine-tuning needs (general model → your voice) can be captured by a small-rank update. What does r control? -->
+
+### Parameter count
+
+<!-- Work one example: a 4096 × 4096 attention projection at r = 8.
+     Full ΔW = ? parameters. A + B = ? parameters. What fraction is that? -->
+
+### Design choices
+
+<!-- - Why B starts at zero (what does the model output at step 0?)
+     - Why compute (x @ Aᵀ) @ Bᵀ instead of building BA
+     - What alpha / r does
+     - Which layers you put LoRA on, and why -->
+
 ## Results
 
 | Model | Style match (judge) | Example |
