@@ -18,11 +18,22 @@ class LoRALinear(torch.nn.Module):
         output = h @ self.B.T 
         return org + output * self.scale
 
+# find all layers wihtin the model that we apply LoRa to qproj, vproj then apply the lora layer
 def apply_lora(model, targets=("q_proj", "v_proj"), r=8, alpha=16):
     model.requires_grad_(False)
+    names = []
     # get all modules in this mistral model
     for name, module in model.named_modules():
-        # check if module is a linear layer and name is one of our target pieces
+        # check if module is a linear layer and name is one of our target pieces then add to list for later traversal
         if isinstance(module, torch.nn.Linear) and name.split(".")[-1] in targets:
-            print(name)
+            parent_name = '.'.join(name.split('.')[:-1])
+            # append to list of layer names to replace w/ parent
+            names.append((name, parent_name))
+    # loop through colleceted layers to replace and replace
+    for name, p_name in names:
+        parent = model.get_submodule(parent_name)
+        base_layer = model.get_submodule(name) # grab the base layer
+        new_layer = LoRALinear(base_layer, r=r, alpha=alpha)
+        setattr(parent, name.split('.')[-1], new_layer)
+
     return model
