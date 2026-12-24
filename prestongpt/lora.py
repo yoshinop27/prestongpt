@@ -31,7 +31,7 @@ def apply_lora(model, targets=("q_proj", "v_proj"), r=8, alpha=16):
             names.append((name, parent_name))
     # loop through colleceted layers to replace and replace
     for name, p_name in names:
-        parent = model.get_submodule(parent_name)
+        parent = model.get_submodule(p_name)
         base_layer = model.get_submodule(name) # grab the base layer
         new_layer = LoRALinear(base_layer, r=r, alpha=alpha)
         setattr(parent, name.split('.')[-1], new_layer)
